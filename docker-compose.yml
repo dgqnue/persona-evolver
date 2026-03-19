@@ -1,0 +1,27 @@
+# Persona Evolver - Docker Compose
+# 智能体人格塑造插件 - 容器化部署
+
+services:
+  persona-evolver:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: persona-evolver
+    environment:
+      # 数据目录（挂载到宿主机）
+      PERSONA_DATA_DIR: /app/data
+    volumes:
+      # 持久化数据卷 - 宿主机路径
+      - ./personality_data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "from src.persona_core import PersonaCore; print('ok')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - persona-network
+
+networks:
+  persona-network:
+    driver: bridge
